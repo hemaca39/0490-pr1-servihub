@@ -114,3 +114,50 @@ public final class Llancador {
     // =====================================================================
 
     /**
+     * Llança un procés afegint-li variables d'entorn i en retorna la sortida estàndard.
+     *
+     * @param entorn variables que s'afegeixen a l'entorn del fill
+     * @param ordre  programa i arguments
+     * @return la sortida estàndard del fill
+     */
+    public static String executaAmbEntorn(Map<String, String> entorn, String... ordre)
+            throws IOException, InterruptedException {
+        ProcessBuilder pb = new ProcessBuilder(ordre);
+        // TODO FORAT 09 · Afegeix TOTES les variables del mapa entorn a l'entorn del fill (abans de start()).
+        pb.environment().putAll(entorn);
+        Process p = pb.start();
+        String sortida = llegeixTot(p.getInputStream());
+        p.waitFor();
+        return sortida;
+    }
+
+    // =====================================================================
+    // BLOC F · Escriure a l'entrada estàndard del fill (forats 10 i 11) · proves F1-F2
+    // =====================================================================
+
+    /**
+     * Envia línies a l'entrada estàndard d'un procés i en retorna la sortida estàndard.
+     *
+     * @param linies línies que s'envien al fill, una per línia
+     * @param ordre  programa i arguments
+     * @return la sortida estàndard del fill
+     */
+    public static String enviaPerEntrada(List<String> linies, String... ordre)
+            throws IOException, InterruptedException {
+        Process p = new ProcessBuilder(ordre).start();
+        // TODO FORAT 10 · Posa-hi el flux pel qual el pare ESCRIU a l'entrada estàndard del fill.
+        PrintWriter capAlFill = new PrintWriter(new OutputStreamWriter(p.getOutputStream(), StandardCharsets.UTF_8), true);
+        for (String linia : linies) {
+            capAlFill.println(linia);
+        }
+        // TODO FORAT 11 · Ja no hi ha més línies: fes que el fill rebi l'EOF (si no, es queda esperant per sempre).
+        capAlFill.close();
+        String sortida = llegeixTot(p.getInputStream());
+        p.waitFor();
+        return sortida;
+    }
+
+    // =====================================================================
+    // BLOC G · Temps màxim (forats 12, 13 i 14) · proves G1-G3
+    // =====================================================================
+
