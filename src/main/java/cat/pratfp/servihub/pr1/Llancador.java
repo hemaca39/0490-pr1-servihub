@@ -196,3 +196,32 @@ public final class Llancador {
     // =====================================================================
     // BLOC H · Diverses feines en paral·lel (forats 15 i 16) · proves H1-H2
     // =====================================================================
+
+    /**
+     * Executa diverses feines EN PARAL·LEL: primer les llança totes i després les espera totes.
+     * Els resultats es retornen en el mateix ordre que les feines.
+     *
+     * @param feines les feines que cal executar
+     * @return un resultat per feina, en el mateix ordre
+     */
+    public static List<Resultat> executaEnParallel(List<Feina> feines) throws IOException, InterruptedException {
+        long inici = System.currentTimeMillis();
+        List<Process> fills = new ArrayList<>();
+        for (Feina f : feines) {
+            // TODO FORAT 15 · Llança la feina f (amb inheritIO) i afegeix el procés a la llista fills. Aquí NO l'esperis.
+            fills.add(new ProcessBuilder(f.ordre()).inheritIO().start());
+        }
+        List<Resultat> resultats = new ArrayList<>();
+        for (int i = 0; i < feines.size(); i++) {
+            Process p = fills.get(i);
+            // TODO FORAT 16 · Ara sí: espera que aquest fill acabi i desa'n el codi de retorn.
+            int codi = p.waitFor();
+            long durada = System.currentTimeMillis() - inici;
+            resultats.add(new Resultat(feines.get(i).nom(), p.pid(), codi, Estat.segonsCodi(codi), durada, "", ""));
+        }
+        return resultats;
+    }
+
+    // =====================================================================
+    // BLOC I · Sortida i error a fitxers (forats 17 i 18) · proves I1-I2
+    // =====================================================================
