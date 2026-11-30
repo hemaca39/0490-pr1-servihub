@@ -279,3 +279,16 @@ public final class Llancador {
     }
 
     // =====================================================================
+    // BLOC K · El procés pare (forat 20) · prova K1
+    // =====================================================================
+
+    /**
+     * Retorna el PID del procés que està executant ServiHub (el pare de tots els fills).
+     *
+     * @return el PID del procés actual
+     */
+    public static long pidDeServiHub() {
+        // TODO FORAT 20 · Retorna el PID del procés actual (sessió 2, Ex1ProcessosDelSistema).
+        return ProcessHandle.current().pid();
+    }
+}
