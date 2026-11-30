@@ -254,3 +254,28 @@ public final class Llancador {
 
     // =====================================================================
     // BLOC J · Canonada entre processos (forat 19) · proves J1-J2
+    // =====================================================================
+
+    /**
+     * Encadena processos amb una canonada (com A | B | C a la consola): la sortida de cada etapa
+     * és l'entrada de la següent. Retorna la sortida de la DARRERA etapa.
+     *
+     * @param etapes l'ordre de cada etapa, en ordre
+     * @return la sortida de la darrera etapa
+     */
+    public static String canonada(List<String[]> etapes) throws IOException, InterruptedException {
+        List<ProcessBuilder> builders = new ArrayList<>();
+        for (String[] ordre : etapes) {
+            builders.add(new ProcessBuilder(ordre));
+        }
+        // TODO FORAT 19 · Llança totes les etapes de cop, connectades entre elles (sessió 4, Ex4Canonada).
+        List<Process> processos = ProcessBuilder.startPipeline(builders);
+        Process ultim = processos.get(processos.size() - 1);
+        String sortida = llegeixTot(ultim.getInputStream());
+        for (Process p : processos) {
+            p.waitFor();
+        }
+        return sortida;
+    }
+
+    // =====================================================================
