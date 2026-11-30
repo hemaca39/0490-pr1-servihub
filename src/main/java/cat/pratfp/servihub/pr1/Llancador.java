@@ -225,3 +225,32 @@ public final class Llancador {
     // =====================================================================
     // BLOC I · Sortida i error a fitxers (forats 17 i 18) · proves I1-I2
     // =====================================================================
+
+    /**
+     * Llança un procés i en desa la sortida estàndard a {@code <carpeta>/<nom>.out} i l'error a
+     * {@code <carpeta>/<nom>.err}. Si la carpeta no existeix, es crea. El directori de treball del fill
+     * és aquesta mateixa carpeta.
+     *
+     * @param nom     nom de la feina (i dels fitxers)
+     * @param carpeta carpeta on es desen els fitxers
+     * @param ordre   programa i arguments
+     * @return el resultat del procés (sortida i error buits: són als fitxers)
+     */
+    public static Resultat executaAFitxers(String nom, Path carpeta, String... ordre)
+            throws IOException, InterruptedException {
+        long inici = System.currentTimeMillis();
+        Files.createDirectories(carpeta);
+        ProcessBuilder pb = new ProcessBuilder(ordre);
+        // TODO FORAT 17 · Fes que el directori de treball del fill sigui la carpeta.
+        pb.directory(carpeta.toFile());
+        // TODO FORAT 18 · Redirigeix la sortida ESTÀNDARD del fill al fitxer <carpeta>/<nom>.out (l'error ja està fet a sota).
+        pb.redirectOutput(carpeta.resolve(nom + ".out").toFile());
+        pb.redirectError(carpeta.resolve(nom + ".err").toFile());
+        Process p = pb.start();
+        int codi = p.waitFor();
+        long durada = System.currentTimeMillis() - inici;
+        return new Resultat(nom, p.pid(), codi, Estat.segonsCodi(codi), durada, "", "");
+    }
+
+    // =====================================================================
+    // BLOC J · Canonada entre processos (forat 19) · proves J1-J2
