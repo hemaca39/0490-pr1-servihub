@@ -53,3 +53,26 @@ public final class Llancador {
 
     /**
      * Llegeix un flux de text sencer, línia a línia, fins al final (EOF).
+     * Les línies es retornen unides amb "\n" i sense salt de línia al final. Si el flux és buit, retorna "".
+     *
+     * @param flux el flux que cal llegir (per exemple, p.getInputStream())
+     * @return tot el text llegit
+     */
+    public static String llegeixTot(InputStream flux) throws IOException {
+        StringJoiner text = new StringJoiner("\n");
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(flux, StandardCharsets.UTF_8))) {
+            String linia;
+            // TODO FORAT 04 · Llegeix la línia següent del lector r. Quan arriba l'EOF, ha de valdre null.
+            while ((linia = r.readLine()) != null) {
+                text.add(linia);
+            }
+        }
+        return text.toString();
+    }
+
+    // =====================================================================
+    // BLOC C · Codi de retorn (forat 05 a Estat.java) · proves C1-C2
+    // =====================================================================
+
+    // El forat 05 és a la classe Estat, mètode segonsCodi.
+
