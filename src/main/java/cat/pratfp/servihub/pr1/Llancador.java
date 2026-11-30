@@ -76,3 +76,41 @@ public final class Llancador {
 
     // El forat 05 és a la classe Estat, mètode segonsCodi.
 
+    // =====================================================================
+    // BLOC D · Capturar la sortida i l'error per separat (forats 06, 07 i 08) · proves D1-D3
+    // =====================================================================
+
+    /**
+     * Llança un procés, en captura la sortida estàndard i la d'error per separat i n'espera el final.
+     * Si el programa no es pot llançar, retorna {@link Resultat#noArrencada}.
+     *
+     * @param nom   nom de la feina
+     * @param ordre programa i arguments
+     * @return el resultat complet del procés
+     */
+    public static Resultat executaICaptura(String nom, String... ordre) throws InterruptedException {
+        long inici = System.currentTimeMillis();
+        Process p;
+        try {
+            p = new ProcessBuilder(ordre).start();
+        } catch (IOException e) {
+            // TODO FORAT 06 · El programa no s'ha pogut llançar: retorna un Resultat de feina no arrencada amb el missatge de l'excepció.
+            return Resultat.noArrencada(nom, e.getMessage());
+        }
+        FilLector out = FilLector.engega(p.getInputStream());
+        // TODO FORAT 07 · Engega un segon FilLector que buidi la sortida d'ERROR del fill.
+        FilLector err = FilLector.engega(p.getErrorStream());
+        int codi = p.waitFor();
+        out.join();
+        err.join();
+        // TODO FORAT 08 · Desa a pid l'identificador del procés fill (no el del pare).
+        long pid = p.pid();
+        long durada = System.currentTimeMillis() - inici;
+        return new Resultat(nom, pid, codi, Estat.segonsCodi(codi), durada, out.text(), err.text());
+    }
+
+    // =====================================================================
+    // BLOC E · Passar variables d'entorn al fill (forat 09) · proves E1-E2
+    // =====================================================================
+
+    /**
